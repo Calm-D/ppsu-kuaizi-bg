@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PPSU 筷子背稿练习</title>
+<style>
+  :root{
+    --bg:#faf8f3;--card:#fff;--line:#ece5d8;--text:#33302a;--muted:#8f877a;
+    --accent:#c05f3c;--accent-soft:#fbeee8;--ok:#4a7c59;--ok-soft:#eef6f0;
+    --warn:#a8781f;--warn-soft:#fbf4e2;--bad:#b34a3a;--bad-soft:#fbeeeb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:16px;line-height:1.7}
+  .wrap{max-width:680px;margin:0 auto;padding:20px 18px 70px}
+  h1{font-size:28px;line-height:1.35;margin:0 0 6px;font-weight:700}
+  .lead{color:var(--muted);font-size:15px;margin:0 0 22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:16px}
+  .view{display:none}
+  .view.active{display:block}
+  button{font-family:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--text);padding:11px 18px;font-size:15px;transition:.15s}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  button.primary:hover{background:#a8512f}
+  button.ghost:hover{border-color:var(--accent);color:var(--accent)}
+  button.small{padding:7px 13px;font-size:13.5px}
+  .textlink{border:0;background:none;padding:6px 4px;color:var(--muted);font-size:13.5px;text-decoration:underline;text-underline-offset:3px}
+  .textlink:hover{color:var(--accent)}
+  .textlink.danger:hover{color:var(--bad)}
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin:0 0 20px;font-size:14px}
+  .back{border:0;background:none;padding:6px 0;color:var(--muted);font-size:14px;font-family:inherit;cursor:pointer}
+  .back:hover{color:var(--accent)}
+  .save{color:var(--muted);font-size:12.5px}
+
+  /* 首页 */
+  .home-title{font-size:34px;line-height:1.3;margin:10px 0 10px;font-weight:800;letter-spacing:-.5px}
+  .home .lead{margin-bottom:22px}
+  .home-progress{margin-bottom:18px}
+  .hp-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .hp-pct{display:flex;align-items:baseline;gap:3px}
+  .hp-pct b{font-size:40px;font-weight:800;color:var(--accent);line-height:1;letter-spacing:-1px}
+  .hp-pct span{font-size:16px;color:var(--accent);font-weight:700}
+  .hp-meta{font-size:13.5px;color:var(--muted)}
+  .hp-meta b{color:var(--text)}
+  .bar{height:12px;border-radius:999px;background:#f0ebe0;overflow:hidden;margin-top:14px}
+  .bar i{display:block;height:100%;width:0;border-radius:999px;background:var(--accent);transition:width .3s ease}
+  .blindline{margin-top:12px;font-size:12.5px;color:var(--muted)}
+  .blindline b{color:var(--ok);font-weight:600}
+  .blindline .warn{color:var(--warn)}
+  .hp-link{margin-top:10px}
+  .menu{display:flex;flex-direction:column;gap:12px}
+  .menu .item{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;color:inherit;transition:.15s;cursor:pointer;text-align:left;width:100%;font-size:16px}
+  .menu .item:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .menu .num{width:42px;height:42px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .menu .item b{display:block;font-size:17px;line-height:1.4}
+  .menu .item small{display:block;color:var(--muted);font-size:13px;line-height:1.4;font-weight:400}
+  .menu .arrow{margin-left:auto;color:var(--muted);font-size:18px}
+  .home-note{color:var(--muted);font-size:12.5px;text-align:center;margin-top:28px}
+
+  /* 进度 */
+  .guide{background:var(--accent-soft);border:1px solid #edd6c8;border-radius:14px;padding:16px 18px;margin-bottom:16px}
+  .guide h3{margin:0 0 4px;font-size:16.5px}
+  .guide p{margin:0 0 12px;font-size:13.5px;color:#8a5a42;line-height:1.7}
+  .guide button{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .guide button:hover{background:#a8512f}
+  .list{display:flex;flex-direction:column}
+  .row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .row:last-of-type{border-bottom:0}
+  .row a{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-decoration:none;color:inherit}
+  .row a:hover .name{color:var(--accent)}
+  .num{width:32px;height:32px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .name{display:block;font-size:15.5px;font-weight:600;transition:color .15s}
+  .state{display:block;font-size:12.5px;color:var(--muted)}
+  .check{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:#fff;color:transparent;font-size:17px;cursor:pointer;flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding:0;transition:.15s;font-family:inherit}
+  .check:hover{border-color:var(--ok)}
+  .check.on{background:var(--ok);border-color:var(--ok);color:#fff}
+  .underlist{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+
+  /* 分段学习 */
+  .picker{display:flex;gap:7px;flex-wrap:wrap}
+  .pbtn{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:.15s;position:relative;display:inline-flex;align-items:center;justify-content:center;padding:0}
+  .pbtn:hover{border-color:var(--accent);color:var(--accent)}
+  .pbtn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .pbtn.done::after{content:"";position:absolute;right:1px;top:1px;width:8px;height:8px;border-radius:50%;background:var(--ok);border:1.5px solid #fff}
+  .segname{font-size:17px;font-weight:600;margin:14px 0 6px}
+  .segname small{display:block;font-size:12.5px;font-weight:400;color:var(--muted)}
+  .modebar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 14px}
+  .mbtn{padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--muted);font-size:13px;font-family:inherit;cursor:pointer;transition:.15s}
+  .mbtn:hover{border-color:var(--accent);color:var(--accent)}
+  .mbtn.active{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .learn-lines{display:flex;flex-direction:column;gap:8px}
+  .sline{display:flex;gap:10px;align-items:flex-start;background:#fdfcf9;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15.5px;line-height:1.9;cursor:pointer;transition:.15s}
+  .sline:hover{border-color:var(--accent)}
+  .sline .snum{flex:0 0 20px;height:20px;border-radius:6px;background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:3px}
+  .sline .stext{flex:1;word-break:break-word}
+  .tag{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:0 4px;font-size:.92em}
+  .learn-note{color:var(--muted);font-size:12.5px;margin-top:12px}
+  .actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .spacer{margin-left:auto}
+
+  /* 默写 */
+  .learnlink{margin:-4px 0 12px;display:block}
+  textarea{width:100%;min-height:190px;resize:vertical;border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-family:inherit;font-size:16px;line-height:1.9;background:#fff;color:var(--text);outline:none}
+  textarea:focus{border-color:var(--accent)}
+  textarea::placeholder{color:#b9b1a4}
+  .warn-note{display:none;font-size:13px;color:var(--warn);margin-top:10px}
+  .warn-note.show{display:block}
+  .panel{display:none;font-size:14.5px;border-radius:12px;padding:12px 14px;margin-top:10px;line-height:1.9}
+  .panel.show{display:block}
+  .panel.hint{background:var(--warn-soft);border:1px solid #eddfbc;color:#7a5a17}
+  .panel.orig{background:#f7f4ee;border:1px solid var(--line);white-space:pre-wrap}
+  .result{display:none;margin-top:20px;border-top:1px solid var(--line);padding-top:18px}
+  .result.show{display:block}
+  .verdict{border-radius:14px;padding:16px 18px;font-size:16px;line-height:1.7}
+  .verdict.ok{background:var(--ok-soft);color:var(--ok)}
+  .verdict.warn{background:var(--warn-soft);color:var(--warn)}
+  .verdict.bad{background:var(--bad-soft);color:var(--bad)}
+  .verdict b{display:block;font-size:18px;margin-bottom:2px}
+  .result-actions{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}
+  .detail{margin-top:14px}
+  .detail summary{cursor:pointer;font-size:13.5px;color:var(--muted)}
+  .detail summary:hover{color:var(--accent)}
+  .diffline{display:flex;gap:10px;margin-top:10px;align-items:flex-start}
+  .diffline .lab{flex:0 0 34px;font-size:12.5px;color:var(--muted);padding-top:2px;text-align:right}
+  .difftext{flex:1;font-size:14.5px;line-height:2;background:#fbf9f4;border:1px solid var(--line);border-radius:10px;padding:10px 12px;word-break:break-all;min-height:44px}
+  .del{background:#f7d9d2;color:var(--bad);border-radius:3px;padding:0 1px}
+  .ins{background:#dbe7f5;color:#2b5f9e;border-radius:3px;padding:0 1px;text-decoration:underline}
+
+  /* 串讲 */
+  .recite-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-size:13.5px;color:var(--muted)}
+  .timer{display:flex;align-items:center;gap:10px}
+  .timer b{font-size:19px;color:var(--accent);font-variant-numeric:tabular-nums}
+  .timer button{padding:5px 12px;font-size:12.5px}
+  .dots{display:flex;gap:7px;margin-bottom:14px}
+  .dot{width:9px;height:9px;border-radius:50%;background:#e7dfd1;transition:.2s}
+  .dot.done{background:var(--ok)}
+  .dot.cur{background:var(--accent);transform:scale(1.25)}
+  .kicker{font-size:13px;color:var(--accent);font-weight:600;margin-bottom:4px}
+  .recite-title{font-size:24px;margin:0 0 16px;line-height:1.45}
+  .peek{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+  .hintflag{display:none;font-size:12.5px;color:var(--warn);margin-top:12px}
+  .hintflag.show{display:block}
+  .stepnav{display:flex;gap:10px;margin-top:20px}
+  .stepnav button.primary{flex:1}
+  .stepnav button.ghost{flex:0 0 auto}
+  .done{display:none;text-align:center;padding:18px 8px}
+  .done.show{display:block}
+  .done .icon{width:64px;height:64px;border-radius:50%;background:var(--ok-soft);color:var(--ok);font-size:30px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+  .done h2{font-size:24px;margin:0 0 6px}
+  .done .stats{color:var(--muted);font-size:15px;margin:0 0 4px}
+  .done .stats b{color:var(--accent);font-size:18px}
+  .done .note{color:var(--muted);font-size:13.5px;margin:8px auto 20px;max-width:420px}
+  .done .donebtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+  /* 练习 */
+  .sub-tabs{display:flex;gap:8px;margin-bottom:16px}
+  .sub-tabs .tab{flex:1;padding:10px 8px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--muted);font-size:14.5px;font-family:inherit;cursor:pointer;transition:.15s}
+  .sub-tabs .tab.active{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .panelview{display:none}
+  .panelview.show{display:block}
+  .blanktext{font-size:16px;line-height:2.8;background:#fdfcf9;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .blank{display:inline-block;min-width:3.2em;border:none;border-bottom:2px solid #cbb995;background:#fffdf7;border-radius:4px 4px 0 0;padding:0 5px;height:1.8em;font-size:15px;font-family:inherit;text-align:center;color:var(--text);margin:0 2px;outline:none}
+  .blank:focus{border-bottom-color:var(--accent)}
+  .blank.ok{border-bottom-color:var(--ok);background:#eff6f0}
+  .blank.bad{border-bottom-color:var(--bad);background:#fbeeeb}
+  .ans{display:none;font-size:12.5px;color:var(--bad);margin-right:4px}
+  .ans.show{display:inline}
+  .score{font-size:13.5px;color:var(--muted);margin-left:auto}
+  .score b{color:var(--accent);font-size:16px}
+  .qlist{display:flex;flex-direction:column;gap:9px}
+  .q{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fdfcf9;border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:15px}
+  .qn{width:24px;height:24px;border-radius:7px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .qt{flex:1;min-width:190px}
+  .q input{width:104px;border:1.5px solid var(--line);border-radius:9px;padding:6px 9px;font-size:15px;font-family:inherit;outline:none;background:#fff;color:var(--text)}
+  .q input:focus{border-color:var(--accent)}
+  .q input.ok{border-color:var(--ok);background:#eff6f0}
+  .q input.bad{border-color:var(--bad);background:#fbeeeb}
+  .q .ans{display:none}
+  .q .ans.show{display:inline}
+
+  footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:26px;line-height:1.8}
+  @media (max-width:640px){
+    .card{padding:18px}
+    .home-title{font-size:29px}
+    .hp-pct b{font-size:34px}
+    .recite-title{font-size:21px}
+    .actions .spacer{display:none}
+    .score{margin-left:0}
+    .q input{width:100%}
+    .pbtn{width:36px;height:36px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main>
+    <!-- 首页 -->
+    <section class="view active home" id="view-home">
+      <h1 class="home-title">PPSU 筷子<br>背稿练习</h1>
+      <p class="lead">先背熟，再默写，最后脱稿讲一遍。</p>
+
+      <div class="card home-progress">
+        <div class="hp-head">
+          <div class="hp-pct"><b id="pct">0</b><span>%</span></div>
+          <div class="hp-meta">已掌握 <b id="doneCount">0</b> / <span id="totalCount">22</span> 段</div>
+        </div>
+        <div class="bar"><i id="fill"></i></div>
+        <div class="blindline" id="blindline">全稿串讲：还没走完</div>
+        <button class="textlink hp-link" id="hpDetail">查看每段进度 →</button>
+      </div>
+
+      <div class="menu" id="homeMenu">
+        <button class="item" data-view="learn">
+          <span class="num">01</span>
+          <span><b>分段学习</b><small>先看原文，逐句遮住回忆</small></span>
+          <span class="arrow">→</span>
+        </button>
+        <button class="item" data-view="dictate">
+          <span class="num">02</span>
+          <span><b>逐段默写</b><small>不看稿写出来，检验背没背熟</small></span>
+          <span class="arrow">→</span>
+        </button>
+        <button class="item" data-view="recite">
+          <span class="num">03</span>
+          <span><b>全稿串讲</b><small>只看步骤，从头脱稿讲一遍</small></span>
+          <span class="arrow">→</span>
+        </button>
+        <button class="item" data-view="practice">
+          <span class="num">04</span>
+          <span><b>热身练习</b><small>补句子、记数字</small></span>
+          <span class="arrow">→</span>
+        </button>
+      </div>
+
+      <p class="home-note">进度自动保存在这台设备上，换设备不会同步。</p>
+    </section>
+
+    <!-- 进度 -->
+    <section class="view" id="view-progress">
+      <div class="topbar"><button class="back" data-view="home">← 返回</button><span class="save">进度自动保存</span></div>
+      <h1>背诵进度</h1>
+      <p class="lead">点一段去学习；背熟后回来打勾。</p>
+
+      <div class="guide">
+        <h3 id="guideTitle">从第 1 段开始</h3>
+        <p id="guideText">先学原文，再默写，最后串讲。</p>
+        <button id="guideBtn">开始学习 →</button>
+      </div>
+
+      <div class="card">
+        <div class="list" id="list"></div>
+        <div class="underlist">
+          <button class="textlink" id="goRecite">去全稿串讲 →</button>
+          <button class="textlink danger" id="resetAll">清除本机记录</button>
+        </div>
+      </div>
+      <footer>共 22 段 · 内容与原稿逐行一致</footer>
+    </section>
+
+    <!-- 分段学习 -->
+    <section class="view" id="view-learn">
+      <div class="topbar"><button class="back" data-view="home">← 返回</button><span class="save">进度自动保存</span></div>
+      <h1>分段学习</h1>
+      <p class="lead">先完整读一遍，再用遮挡回忆。这里看原文不算提示。</p>
+
+      <div class="card">
+        <div class="picker" id="learnPicker"></div>
+        <div class="segname" id="learnSegname"></div>
+
+        <div class="modebar" id="learnModebar">
+          <button class="mbtn active" data-mode="full">看全文</button>
+          <button class="mbtn" data-mode="half">遮后一半</button>
+          <button class="mbtn" data-mode="head">只看句首</button>
+          <button class="mbtn" data-mode="all">全遮</button>
+        </div>
+
+        <div class="learn-lines" id="learnLines"></div>
+        <div class="learn-note">点某一句可以单独显示；再点一下又遮回去。</div>
+
+        <div class="actions">
+          <button class="primary" id="learnGoDictate">去默写这一段 →</button>
+          <span class="spacer"></span>
+          <button class="ghost" id="learnPrev">← 上一段</button>
+          <button class="ghost" id="learnNext">下一段 →</button>
+        </div>
+      </div>
+      <footer>学习页可以随便看原文 · 默写页看原文才算提示</footer>
+    </section>
+
+    <!-- 默写 -->
+    <section class="view" id="view-dictate">
+      <div class="topbar"><button class="back" data-view="home">← 返回</button><span class="save">进度自动保存</span></div>
+      <h1>逐段默写</h1>
+      <p class="lead">选一段，不看稿把整段话写出来。标点、空格不用管。</p>
+
+      <div class="card">
+        <div class="picker" id="picker"></div>
+        <div class="segname" id="segname"></div>
+        <button class="textlink learnlink" id="dGoLearn">第一次学？先去“分段学习”看原文 →</button>
+
+        <textarea id="dInput" placeholder="从这里开始默写…"></textarea>
+
+        <div class="actions">
+          <button class="primary" id="dSubmit">提交检查</button>
+          <button class="ghost" id="dClear">清空</button>
+          <span class="spacer"></span>
+          <button class="textlink" id="dHint">看提示</button>
+          <button class="textlink" id="dReveal">看原文</button>
+        </div>
+        <div class="warn-note" id="dNote">这次用了提示，不计入通过</div>
+        <div class="panel hint" id="dHintPanel"></div>
+        <div class="panel orig" id="dRevealPanel"></div>
+
+        <div class="result" id="dResult">
+          <div class="verdict" id="dVerdict"></div>
+          <div class="result-actions" id="dActions"></div>
+          <details class="detail" id="dDetail">
+            <summary id="dSummary">看看哪里错了</summary>
+            <div class="diffline"><span class="lab">正确</span><div class="difftext" id="dDiffExp"></div></div>
+            <div class="diffline"><span class="lab">你的</span><div class="difftext" id="dDiffGot"></div></div>
+          </details>
+        </div>
+      </div>
+      <footer>全对才算通过 · 用了提示或看了原文，这次不计入</footer>
+    </section>
+
+    <!-- 串讲 -->
+    <section class="view" id="view-recite">
+      <div class="topbar"><button class="back" data-view="home">← 返回</button><span class="save">进度自动保存</span></div>
+      <h1>全稿串讲</h1>
+      <p class="lead">只看步骤，从开场一直讲到拉新。忘了再看提示。</p>
+
+      <div class="recite-top">
+        <span id="rStepno">第 1 步 / 共 9 步</span>
+        <div class="timer"><b id="rTime">00:00</b><button id="rTimerBtn">开始计时</button></div>
+      </div>
+
+      <div class="card" id="rCard">
+        <div class="dots" id="rDots"></div>
+        <div class="kicker" id="rKicker">第 1 步</div>
+        <h2 class="recite-title" id="rTitle"></h2>
+        <div class="peek">
+          <button class="small ghost" id="rHint">看提示</button>
+          <button class="small ghost" id="rText">看原文</button>
+        </div>
+        <div class="panel hint" id="rHintPanel"></div>
+        <div class="panel orig" id="rTextPanel"></div>
+        <div class="hintflag" id="rHintFlag">这一步看过提示</div>
+        <div class="stepnav">
+          <button class="ghost" id="rPrev">← 上一步</button>
+          <button class="primary" id="rNext">背完了，下一步 →</button>
+        </div>
+      </div>
+
+      <div class="card done" id="rDone">
+        <div class="icon">✓</div>
+        <h2>这一遍讲完了</h2>
+        <p class="stats" id="rDoneStats">用时 <b>00:00</b></p>
+        <p class="note" id="rDoneNote"></p>
+        <div class="donebtns">
+          <button class="primary" id="rAgain">再走一遍</button>
+          <button class="ghost" id="rBackProgress">回到进度</button>
+        </div>
+      </div>
+      <footer>忘记才看提示 · 尽量零提示走完整场</footer>
+    </section>
+
+    <!-- 练习 -->
+    <section class="view" id="view-practice">
+      <div class="topbar"><button class="back" data-view="home">← 返回</button><span class="save">进度自动保存</span></div>
+      <h1>热身练习</h1>
+      <p class="lead">补句子、记数字，用来找薄弱点。最终能不能背出，去“默写”检验。</p>
+
+      <div class="sub-tabs" id="practiceTabs">
+        <button class="tab active" data-pview="blank">补全句子</button>
+        <button class="tab" data-pview="num">记数字</button>
+      </div>
+
+      <div class="card">
+        <div class="panelview show" id="pview-blank">
+          <div class="picker" id="blankPicker"></div>
+          <div class="blanktext" id="blanktext"></div>
+          <div class="actions">
+            <button class="primary" id="checkBlank">检查</button>
+            <button class="ghost" id="redoBlank">清空</button>
+            <span class="score" id="blankScore"></span>
+          </div>
+        </div>
+
+        <div class="panelview" id="pview-num">
+          <div class="qlist" id="qlist"></div>
+          <div class="actions">
+            <button class="primary" id="checkNums">检查</button>
+            <button class="ghost" id="redoNums">清空</button>
+            <span class="score" id="numScore"></span>
+          </div>
+        </div>
+      </div>
+      <footer>只作热身 · 真正的通过标准是“逐段默写”全对</footer>
+    </section>
+  </main>
+</div>
+
+<script>
+/* ========== 稿子数据（按原稿换行逐句拆开） ========== */
+const UNITS = [
+  { id:'s01', name:'开场 · 留人',
+    anchor:'欢迎新进 / 噢力葛 / 母婴国货 / 不是普通筷子',
+    lines:[
+      '欢迎新进直播间的宝宝们/哥哥姐姐们',
+      '咱们家是噢力葛品牌方，母婴国货老品牌',
+      '咱们今天给您带的不是普通筷子',
+      '是咱们家天花板级别的PPSU筷子'
+    ]},
+  { id:'s02', name:'开场 · 产品定位',
+    anchor:'天花板 / PPSU / 奶瓶同款 / 不发霉不生菌 / 摔不烂 / 展示劣质筷子',
+    lines:[
+      '跟咱们家小宝宝奶瓶同款材质的筷子',
+      '真正可以做到不发霉，不生小菌菌，摔不烂用不烂的',
+      '它能解决掉市面上所有筷子的缺点',
+      '咱们播播间有多少宝宝家里是在用木筷子竹筷子合金筷子的【展示劣质筷子】'
+    ]},
+  { id:'s03', name:'痛点 · 竹木筷',
+    anchor:'竹木 / 吸水吸油 / 小菌菌 / 整批换掉',
+    lines:[
+      '像这种竹木筷子容易吸水容易吸油，很容易就滋生小菌菌，用没多久就得整批换掉'
+    ]},
+  { id:'s04', name:'痛点 · 合金筷',
+    anchor:'合金 / 塑料+玻璃纤维 / 耐高温 / 融化 / 孕妈妈',
+    lines:[
+      '还有这类合金筷子，合金筷子主要成分就是塑料+玻璃纤维，这种是不能耐高温的，遇到高温就直接融化，里面还有大量的比头发丝还细的玻璃纤维，小孩子孕妈妈一旦吃进肚子里，是很难被身体代谢消化掉的'
+    ]},
+  { id:'s05', name:'痛点 · 陶瓷筷',
+    anchor:'陶瓷 / 又滑又脆 / 摔得稀烂 / 换得勤',
+    lines:[
+      '陶瓷筷子又滑又脆，稍不注意就摔得稀烂，一个月下来换得比木筷子还勤'
+    ]},
+  { id:'s06', name:'痛点 · 不锈钢筷',
+    anchor:'不锈钢 / 酸碱 / 生锈 / 重金属 / 导热烫嘴',
+    lines:[
+      '不锈钢筷子又不耐酸碱度，吃个饺子沾个醋，容易生锈，容易释放重金属，而且导热性也强，吃些稍微烫点的食物都有可能烫到嘴巴'
+    ]},
+  { id:'s07', name:'痛点小结 · PPSU 登场',
+    anchor:'费钱费事 / PPSU / 一筷解决 / 统统不会有',
+    lines:[
+      '这些都又费钱又费事，经常得换特别麻烦',
+      '那像咱们家PPSU的筷子就不一样',
+      '一筷就可以解决所有问题',
+      '这些缺点统统不会有'
+    ]},
+  { id:'s08', name:'材质 · 液体黄金',
+    anchor:'液体黄金 / 奶瓶 / 航空 / 半导体 / 稳定',
+    lines:[
+      'PPSU被称为液体黄金，像我们知道的，宝宝奶瓶是用它，航空手术器械也是用它，半导体生产工装也是用它，特别的稳定，它不会和其他物质产生任何化学反应，给孕妈妈，老人、小孩都是再合适不过的'
+    ]},
+  { id:'s09', name:'材质 · 检测保障',
+    anchor:'权威检测 / 无重金属 / 无双酚A / 三标齐全 / 红章章',
+    lines:[
+      '有权威机构检测，有安全检测报告，无重金属、无双酚A，三标齐全，都是带红章章，安全放心的'
+    ]},
+  { id:'s10', name:'对比 · 高温不融化',
+    anchor:'看对比 / 高温不融化 / 180° / 油炸翻炒',
+    lines:[
+      '我们先看一下咱们家筷子和其他筷子的对比【也可以改为其他展示文案】',
+      '我们可以看到它在高温情况下是不会融化掉的，耐高温可以达到180°，不会释放任何有害物质的，你拿它去油炸啊，翻炒食物都不用担心的'
+    ]},
+  { id:'s11', name:'对比 · 泡水不发霉',
+    anchor:'泡油泡水 / 不吸水吸油 / 不发霉生菌 / 不烘干',
+    lines:[
+      '在同样是泡油泡水的情况下，也是不会吸水吸油',
+      '咱们长时间去使用不会有缝隙给小菌菌滋生，不会发霉生菌的',
+      '平时咱们洗干净后直接扔筷筒里不烘干也不用担心卫生问题'
+    ]},
+  { id:'s12', name:'对比 · 耐摔隔热',
+    anchor:'耐摔 / 高处扔 / 不断不裂 / 隔热 / 视频对比',
+    lines:[
+      '而且它要比陶瓷的耐摔，你从高处往下扔，它也是不会断不会裂，一丁点问题都没有的',
+      '隔热性也特别好，在同样油温下，可以明显看出比不锈钢的温度差距是特别大的',
+      '【视频展示产品对比】'
+    ]},
+  { id:'s13', name:'规格 · 长度与造型',
+    anchor:'23厘米 / 上方下圆 / 不怕滚动',
+    lines:[
+      '筷子总长是23厘米，跟咱们家常用筷子是一样长的',
+      '筷子做的是上方下圆的设计，放桌子上放碗口不怕滚动的'
+    ]},
+  { id:'s14', name:'规格 · 磨砂与夹取',
+    anchor:'多道磨砂 / 肌理纹 / 花生米 / 手势展示',
+    lines:[
+      '筷子做了多道磨砂处理，能够达到人体肌肤的肌理纹',
+      '小颗粒的食物、花生米这些都能轻松夹起来没有问题的【手势展示夹花生】'
+    ]},
+  { id:'s15', name:'价格 · 一号链接与到手价',
+    anchor:'怎么拍 / 一号链接 / 一两百 / 89.9减20 / 69.9',
+    lines:[
+      '那如果说不知道怎么选不知道怎么拍的宝宝/哥哥姐姐，我教你们怎么去拍',
+      '今天一号链接新品首发，直接去拍一号链接，正常商超售价一两百，今天直播间新品首发价89.9再减20，到手价是69.9，'
+    ]},
+  { id:'s16', name:'价格 · 逼单与截单',
+    anchor:'材质贵 / 大几百 / 五双 / 好几倍 / 新品首发 / 截单',
+    lines:[
+      '哥哥姐姐们买过奶瓶的都知道这个材质有多贵，随随便便都得去到大几百，咱们今天直播间给的是五双纯PPSU的筷子，重量都得是奶瓶的好几倍了，今天是咱们家新品首发才能做到这个价格，库存不多，还没拍的不要犹豫，后台马上就截单了，'
+    ]},
+  { id:'s17', name:'福利 · 赠儿童款',
+    anchor:'两双儿童款 / 宠粉福利 / 小关小注 / 18公分 / 手动备注',
+    lines:[
+      '然后今天能拍下的，我再额外给你们备注两双儿童款的，这个正常售价都得几十块一套，今天不用你们加多一分钱，这个是纯纯的新品宠粉福利，所以跟你们要个小关小注不过分吧，儿童款的也是纯PPSU材质的，整把尺寸做的是18公分长，比咱们家成人款的要短一些，对于咱们家年龄比较小的宝宝会更加的贴手，所有今天能拍下的，我都给你们手动备注安排上'
+    ]},
+  { id:'s18', name:'互动 · 公屏与保障卡',
+    anchor:'公屏提问 / 保障做齐 / 展示保障卡',
+    lines:[
+      '直播间还有哥哥姐姐/宝宝们还有什么不懂的，都可以在公屏上问我的',
+      '咱们家的保障也都是给哥哥姐姐/宝宝们做齐的【展示保障卡】'
+    ]},
+  { id:'s19', name:'售后 · 保障与时效',
+    anchor:'正品保障 / 30天保价 / 破损包赔 / 七天无理由 / 运险险 / 四点发出',
+    lines:[
+      '品牌正品保障、30天保价、破损包赔、七天无理由退换货和运险险都是有安排',
+      '买回去不喜欢不好用可以直接退给我',
+      '今天XX点拍下，四点/明天八点直接发出，然后再给你们送十年质保'
+    ]},
+  { id:'s20', name:'售后 · 十年质保',
+    anchor:'过点恢复1年 / 纠结犹豫先拍 / 备注十年 / 发霉生菌免费换新',
+    lines:[
+      '过了这个点是恢复到1年质保的，纠结犹豫的先去拍，拍下的我都先给你们备注十年质保，',
+      '十年内用着会发霉生菌的我都给你们免费换新'
+    ]},
+  { id:'s21', name:'促单 · 算账',
+    anchor:'日常89 / 立减20 / 送两双儿童筷 / 69到手7双 / 每双不到10块 / 每年不到1块',
+    lines:[
+      '这款日常价格是89的价格，今天新品首发价立减20，再加赠两双儿童筷',
+      '69到手是7双，折合每双不到10块筷，每双用个十年完全没有问题，相当于每年的用筷成本不到1块钱，是不是比木筷陶瓷筷要更划算'
+    ]},
+  { id:'s22', name:'拉新 · 飘1重讲',
+    anchor:'新进来 / 没了解过 / 飘一个小1 / 重新讲一下',
+    lines:[
+      '新进来的宝宝，如果还有没了解过我们家筷子、我们家产品的，给我飘一个小1，给我我再给你们讲一下【拉新，重新讲解】'
+    ]}
+];
+
+function unitText(u){ return u.lines.join('\n'); }
+function unitById(id){ return UNITS.find(u => u.id === id) || UNITS[0]; }
+function escapeHtml(s){
+  return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+
+const NODE_DEFS = [
+  { id:'n1', title:'开场 · 留人 + 产品定位', units:['s01','s02'],
+    anchor:'欢迎新进 / 噢力葛 / 天花板 / PPSU / 展示劣质筷子' },
+  { id:'n2', title:'痛点 · 四种筷子', units:['s03','s04','s05','s06'],
+    anchor:'竹木 / 合金玻璃纤维 / 陶瓷 / 不锈钢' },
+  { id:'n3', title:'材质 · 过渡 + 液体黄金 + 检测', units:['s07','s08','s09'],
+    anchor:'一筷解决 / 液体黄金 / 无重金属 / 三标齐全' },
+  { id:'n4', title:'对比 · 高温 / 泡水 / 耐摔 / 隔热', units:['s10','s11','s12'],
+    anchor:'180° / 不吸水油 / 不发霉 / 耐摔 / 隔热' },
+  { id:'n5', title:'规格 · 23cm / 上方下圆 / 磨砂', units:['s13','s14'],
+    anchor:'23厘米 / 上方下圆 / 磨砂 / 夹花生' },
+  { id:'n6', title:'价格 · 89.9→69.9 + 赠品', units:['s15','s16','s17'],
+    anchor:'一号链接 / 89.9 / 69.9 / 五双 / 两双儿童款 / 18公分' },
+  { id:'n7', title:'互动 + 保障 · 公屏 / 保障卡', units:['s18','s19'],
+    anchor:'公屏 / 保障卡 / 30天保价 / 七天无理由' },
+  { id:'n8', title:'售后 + 算账 · 十年质保 / 促单', units:['s20','s21'],
+    anchor:'十年质保 / 免费换新 / 69到手7双 / 每年不到1块' },
+  { id:'n9', title:'拉新 · 飘 1 重讲', units:['s22'],
+    anchor:'新进来 / 飘小1 / 重新讲解' }
+];
+const NODES = NODE_DEFS.map(d => ({
+  id:d.id,
+  title:d.title,
+  anchor:d.anchor,
+  text:d.units.map(id => unitText(unitById(id))).join('\n')
+}));
+
+const BLANK_UNITS = [
+  {
+    id:'s03', name:'竹木筷',
+    text:'像这种竹木筷子容易吸水容易吸油，很容易就滋生小菌菌，用没多久就得整批换掉',
+    blanks:['竹木','吸水','吸油','滋生','小菌菌','整批换掉']
+  },
+  {
+    id:'s16', name:'逼单',
+    text:'哥哥姐姐们买过奶瓶的都知道这个材质有多贵，随随便便都得去到大几百，咱们今天直播间给的是五双纯PPSU的筷子，重量都得是奶瓶的好几倍了，今天是咱们家新品首发才能做到这个价格，库存不多，还没拍的不要犹豫，后台马上就截单了',
+    blanks:['材质','大几百','五双','好几倍','新品首发','库存','截单']
+  }
+];
+
+const QUESTIONS = [
+  { q:'耐高温可以达到 ___ °', a:['180'] },
+  { q:'筷子总长是 ___ 厘米', a:['23'] },
+  { q:'儿童款整把尺寸是 ___ 公分长', a:['18'] },
+  { q:'商超售价一两百，直播间首发价 89.9 再减 20，到手价是 ___', a:['69.9','69.9元'] },
+  { q:'直播间给的是 ___ 双纯 PPSU 的筷子', a:['五','5'] },
+  { q:'今天能拍下的，额外备注 ___ 双儿童款', a:['两','2'] },
+  { q:'69 到手是 7 双，折合每双不到 ___ 块', a:['10','10块'] },
+  { q:'相当于每年的用筷成本不到 ___ 块钱', a:['1','1块'] },
+  { q:'品牌保障：___ 天保价', a:['30','30天'] },
+  { q:'今天拍下再送 ___ 年质保', a:['十','10','十年'] }
+];
+
+/* ========== 状态 ========== */
+const KEY = 'ppsu_trainer_v3';
+let state = loadState();
+
+function loadState(){
+  const base = { stages:{}, blindDone:false, blindClean:false };
+  try{
+    const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
+    return {
+      stages: raw.stages || {},
+      blindDone: !!raw.blindDone,
+      blindClean: !!raw.blindClean
+    };
+  }catch(e){ return base; }
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+function stageOf(id){ return state.stages[id] || 0; }
+function setStage(id, val){
+  state.stages[id] = Math.max(stageOf(id), val);
+  save();
+  renderProgress();
+}
+
+/* ========== 视图切换 ========== */
+function showView(name){
+  document.querySelectorAll('main .view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+  if(name !== 'recite' && rRunning){ pauseReciteTimer(); }
+  if(name === 'recite'){ renderRecite(); }
+  if(name === 'learn'){ renderLearnPicker(); renderLearnSeg(); renderLearnLines(); }
+  renderProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.getElementById('homeMenu').addEventListener('click', (e)=>{
+  const item = e.target.closest('.item[data-view]');
+  if(!item) return;
+  showView(item.dataset.view);
+});
+
+document.querySelectorAll('.back').forEach(btn => {
+  btn.addEventListener('click', ()=> showView(btn.dataset.view || 'home'));
+});
+
+document.getElementById('hpDetail').addEventListener('click', ()=> showView('progress'));
+
+/* ========== 进度 ========== */
+function renderProgress(){
+  const done = UNITS.filter(u => stageOf(u.id) === 2).length;
+  document.getElementById('pct').textContent = Math.round(done / UNITS.length * 100);
+  document.getElementById('doneCount').textContent = done;
+  document.getElementById('totalCount').textContent = UNITS.length;
+  document.getElementById('fill').style.width = (done / UNITS.length * 100) + '%';
+
+  const bl = document.getElementById('blindline');
+  if(!state.blindDone){
+    bl.innerHTML = '全稿串讲：还没走完';
+  }else if(state.blindClean){
+    bl.innerHTML = '全稿串讲：已完成 · 全程零提示 <b>✓</b>';
+  }else{
+    bl.innerHTML = '全稿串讲：已完成 <span class="warn">（中途看过提示）</span>';
+  }
+
+  const STATES = ['未开始 · 点这里去学','练习中 · 继续','已掌握'];
+  const box = document.getElementById('list');
+  box.innerHTML = '';
+  UNITS.forEach((u, i) => {
+    const st = stageOf(u.id);
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML =
+      '<a href="#" data-unit="' + u.id + '">' +
+        '<span class="num">' + String(i+1).padStart(2,'0') + '</span>' +
+        '<span><span class="name">' + u.name + '</span><span class="state">' + STATES[st] + '</span></span>' +
+      '</a>' +
+      '<button class="check' + (st === 2 ? ' on' : '') + '" data-id="' + u.id + '" title="标记已掌握">✓</button>';
+    box.appendChild(row);
+  });
+
+  renderGuide();
+}
+
+function renderGuide(){
+  const next = UNITS.find(u => stageOf(u.id) < 2);
+  const title = document.getElementById('guideTitle');
+  const text = document.getElementById('guideText');
+  const btn = document.getElementById('guideBtn');
+  if(next){
+    const i = UNITS.indexOf(next) + 1;
+    title.textContent = '从第 ' + i + ' 段开始：' + next.name;
+    text.textContent = '先点进去看原文、遮住回忆；背得差不多，再去默写检查。';
+    btn.textContent = '开始学习第 ' + i + ' 段 →';
+    btn.onclick = ()=>{ learnSelect(next.id); showView('learn'); };
+  }else{
+    title.textContent = '22 段全部掌握';
+    text.textContent = '建议再走两遍全稿串讲，并抽查几段默写巩固。';
+    btn.textContent = '去全稿串讲 →';
+    btn.onclick = ()=> showView('recite');
+  }
+}
+
+document.getElementById('list').addEventListener('click', (e)=>{
+  const link = e.target.closest('a[data-unit]');
+  if(link){
+    e.preventDefault();
+    learnSelect(link.dataset.unit);
+    showView('learn');
+    return;
+  }
+  const btn = e.target.closest('button.check');
+  if(btn){
+    const id = btn.dataset.id;
+    state.stages[id] = stageOf(id) === 2 ? 0 : 2;
+    save();
+    renderProgress();
+  }
+});
+
+document.getElementById('goRecite').addEventListener('click', ()=> showView('recite'));
+
+document.getElementById('resetAll').addEventListener('click', ()=>{
+  if(!confirm('清除这台设备上的所有背诵记录？')) return;
+  state = { stages:{}, blindDone:false, blindClean:false };
+  save();
+  revealedLines.clear();
+  curLearn = UNITS[0].id;
+  renderProgress();
+  renderLearnPicker();
+  renderLearnSeg();
+  renderLearnLines();
+  resetAttempt();
+  renderPicker();
+  renderSegname();
+  renderRecite(true);
+});
+
+/* ========== 分段学习 ========== */
+let curLearn = UNITS[0].id;
+let learnMode = 'full';
+let revealedLines = new Set();
+
+function renderLearnPicker(){
+  const box = document.getElementById('learnPicker');
+  box.innerHTML = '';
+  UNITS.forEach((u, i) => {
+    const b = document.createElement('button');
+    b.className = 'pbtn' + (u.id === curLearn ? ' active' : '') + (stageOf(u.id) === 2 ? ' done' : '');
+    b.textContent = i + 1;
+    b.title = u.name;
+    b.addEventListener('click', ()=> learnSelect(u.id));
+    box.appendChild(b);
+  });
+}
+
+function renderLearnSeg(){
+  const u = unitById(curLearn);
+  const i = UNITS.indexOf(u) + 1;
+  document.getElementById('learnSegname').innerHTML =
+    '第 ' + i + ' 段 · ' + u.name +
+    '<small>共 ' + u.lines.length + ' 句 · 点某一句可单独显示</small>';
+}
+
+function renderLine(line, mode){
+  const parts = line.split(/(【[^】]*】)/g);
+  return parts.map(p => {
+    if(!p) return '';
+    if(p.startsWith('【') && p.endsWith('】')){
+      return '<span class="tag">' + escapeHtml(p) + '</span>';
+    }
+    let t = p;
+    if(mode === 'half'){
+      const n = Math.ceil(p.length * 0.55);
+      t = p.slice(0, n) + '……';
+    }else if(mode === 'head'){
+      const n = Math.min(6, p.length);
+      t = p.slice(0, n) + '……';
+    }else if(mode === 'all'){
+      t = '……';
+    }
+    return escapeHtml(t);
+  }).join('');
+}
+
+function renderLearnLines(){
+  const u = unitById(curLearn);
+  const box = document.getElementById('learnLines');
+  box.innerHTML = '';
+  u.lines.forEach((line, idx) => {
+    const div = document.createElement('div');
+    div.className = 'sline';
+    const showFull = learnMode === 'full' || revealedLines.has(idx);
+    div.innerHTML =
+      '<span class="snum">' + (idx + 1) + '</span>' +
+      '<span class="stext">' + renderLine(line, showFull ? 'full' : learnMode) + '</span>';
+    div.addEventListener('click', ()=>{
+      if(learnMode === 'full') return;
+      if(revealedLines.has(idx)) revealedLines.delete(idx);
+      else revealedLines.add(idx);
+      renderLearnLines();
+    });
+    box.appendChild(div);
+  });
+}
+
+function learnSelect(id){
+  curLearn = id;
+  revealedLines.clear();
+  setStage(id, 1);
+  renderLearnPicker();
+  renderLearnSeg();
+  renderLearnLines();
+}
+
+document.getElementById('learnModebar').addEventListener('click', (e)=>{
+  const btn = e.target.closest('.mbtn');
+  if(!btn) return;
+  learnMode = btn.dataset.mode;
+  revealedLines.clear();
+  document.querySelectorAll('#learnModebar .mbtn').forEach(b => b.classList.toggle('active', b === btn));
+  renderLearnLines();
+});
+
+document.getElementById('learnPrev').addEventListener('click', ()=>{
+  const i = UNITS.findIndex(u => u.id === curLearn);
+  if(i > 0) learnSelect(UNITS[i-1].id);
+});
+
+document.getElementById('learnNext').addEventListener('click', ()=>{
+  const i = UNITS.findIndex(u => u.id === curLearn);
+  if(i < UNITS.length - 1) learnSelect(UNITS[i+1].id);
+});
+
+document.getElementById('learnGoDictate').addEventListener('click', ()=>{
+  selectUnit(curLearn);
+  showView('dictate');
+});
+
+/* ========== 默写 ========== */
+let curUnit = UNITS[0].id;
+let hintUsed = false;
+let revealed = false;
+
+function norm(s){
+  return s.normalize('NFKC')
+    .replace(/\s+/g,'')
+    .replace(/[，。、；：！？,.;:!?"'“”‘’（）()【】\[\]《》<>…—\-·\/\\|~]/g,'');
+}
+function lcsDiff(a, b){
+  const n = a.length, m = b.length;
+  const dp = [];
+  for(let i = 0; i <= n; i++) dp.push(new Uint16Array(m + 1));
+  for(let i = n - 1; i >= 0; i--){
+    for(let j = m - 1; j >= 0; j--){
+      dp[i][j] = a[i] === b[j] ? dp[i+1][j+1] + 1 : Math.max(dp[i+1][j], dp[i][j+1]);
+    }
+  }
+  const res = [];
+  let i = 0, j = 0;
+  while(i < n && j < m){
+    if(a[i] === b[j]){ res.push(['same', a[i]]); i++; j++; }
+    else if(dp[i+1][j] >= dp[i][j+1]){ res.push(['del', a[i]]); i++; }
+    else { res.push(['ins', b[j]]); j++; }
+  }
+  while(i < n){ res.push(['del', a[i]]); i++; }
+  while(j < m){ res.push(['ins', b[j]]); j++; }
+  return res;
+}
+
+function renderPicker(){
+  const box = document.getElementById('picker');
+  box.innerHTML = '';
+  UNITS.forEach((u, i) => {
+    const b = document.createElement('button');
+    b.className = 'pbtn' + (u.id === curUnit ? ' active' : '') + (stageOf(u.id) === 2 ? ' done' : '');
+    b.textContent = i + 1;
+    b.title = u.name;
+    b.addEventListener('click', ()=> selectUnit(u.id));
+    box.appendChild(b);
+  });
+}
+
+function renderSegname(){
+  const u = unitById(curUnit);
+  const i = UNITS.indexOf(u) + 1;
+  document.getElementById('segname').innerHTML =
+    '第 ' + i + ' 段 · ' + u.name +
+    '<small>' + (stageOf(u.id) === 2 ? '已掌握，可以再默一遍巩固' : '默写整段，全对即通过') + '</small>';
+}
+
+function resetAttempt(){
+  hintUsed = false;
+  revealed = false;
+  document.getElementById('dInput').value = '';
+  document.getElementById('dNote').classList.remove('show');
+  document.getElementById('dHintPanel').classList.remove('show');
+  document.getElementById('dRevealPanel').classList.remove('show');
+  document.getElementById('dHint').textContent = '看提示';
+  document.getElementById('dReveal').textContent = '看原文';
+  document.getElementById('dResult').classList.remove('show');
+  document.getElementById('dDetail').open = false;
+}
+
+function selectUnit(id){
+  curUnit = id;
+  resetAttempt();
+  renderPicker();
+  renderSegname();
+}
+
+document.getElementById('dGoLearn').addEventListener('click', ()=>{
+  learnSelect(curUnit);
+  showView('learn');
+});
+
+document.getElementById('dHint').addEventListener('click', ()=>{
+  const panel = document.getElementById('dHintPanel');
+  const on = !panel.classList.contains('show');
+  panel.textContent = '提示：' + unitById(curUnit).anchor;
+  panel.classList.toggle('show', on);
+  document.getElementById('dHint').textContent = on ? '收起提示' : '看提示';
+  if(on){ hintUsed = true; document.getElementById('dNote').classList.add('show'); }
+});
+
+document.getElementById('dReveal').addEventListener('click', ()=>{
+  const panel = document.getElementById('dRevealPanel');
+  const on = !panel.classList.contains('show');
+  panel.textContent = unitText(unitById(curUnit));
+  panel.classList.toggle('show', on);
+  document.getElementById('dReveal').textContent = on ? '收起原文' : '看原文';
+  if(on){ revealed = true; document.getElementById('dNote').classList.add('show'); }
+});
+
+document.getElementById('dClear').addEventListener('click', ()=>{
+  resetAttempt();
+  document.getElementById('dInput').focus();
+});
+
+document.getElementById('dSubmit').addEventListener('click', ()=>{
+  const u = unitById(curUnit);
+  const got = norm(document.getElementById('dInput').value);
+  if(!got){
+    document.getElementById('dInput').focus();
+    return;
+  }
+  const exp = norm(unitText(u));
+  const res = lcsDiff(exp, got);
+  let same = 0, del = 0, ins = 0;
+  res.forEach(([t]) => { if(t === 'same') same++; else if(t === 'del') del++; else ins++; });
+  const denom = Math.max(exp.length, got.length);
+  const acc = denom ? Math.round(same / denom * 100) : 0;
+  const exact = same === exp.length && ins === 0;
+  const usedHint = hintUsed || revealed;
+
+  const verdict = document.getElementById('dVerdict');
+  const result = document.getElementById('dResult');
+  const actions = document.getElementById('dActions');
+  const detail = document.getElementById('dDetail');
+  result.classList.add('show');
+  actions.innerHTML = '';
+
+  if(exact && !usedHint){
+    verdict.className = 'verdict ok';
+    verdict.innerHTML = '<b>✓ 通过！</b>这一段已掌握。';
+    setStage(u.id, 2);
+    renderPicker();
+    renderSegname();
+    detail.open = false;
+    const idx = UNITS.indexOf(u);
+    if(idx < UNITS.length - 1){
+      const next = document.createElement('button');
+      next.className = 'primary';
+      next.textContent = '下一段 →';
+      next.addEventListener('click', ()=> selectUnit(UNITS[idx + 1].id));
+      actions.appendChild(next);
+    }else{
+      const next = document.createElement('button');
+      next.className = 'primary';
+      next.textContent = '全部背完，去串讲 →';
+      next.addEventListener('click', ()=> showView('recite'));
+      actions.appendChild(next);
+    }
+  }else if(exact && usedHint){
+    verdict.className = 'verdict warn';
+    verdict.innerHTML = '<b>全对，但用了提示</b>这次不算通过。关掉提示，再默一遍。';
+    setStage(u.id, 1);
+    detail.open = false;
+  }else{
+    verdict.className = 'verdict bad';
+    verdict.innerHTML = '<b>还差一点</b>漏/错 ' + del + ' 字，多写 ' + ins + ' 字。';
+    setStage(u.id, 1);
+    document.getElementById('dSummary').textContent = '看看哪里错了（准确率 ' + acc + '%）';
+    renderDiff(res);
+    detail.open = true;
+  }
+});
+
+function renderDiff(res){
+  const expBox = document.getElementById('dDiffExp');
+  const gotBox = document.getElementById('dDiffGot');
+  expBox.innerHTML = '';
+  gotBox.innerHTML = '';
+  res.forEach(([t, ch]) => {
+    if(t === 'same' || t === 'del'){
+      const s = document.createElement('span');
+      s.textContent = ch;
+      if(t === 'del') s.className = 'del';
+      expBox.appendChild(s);
+    }
+    if(t === 'same' || t === 'ins'){
+      const s = document.createElement('span');
+      s.textContent = ch;
+      if(t === 'ins') s.className = 'ins';
+      gotBox.appendChild(s);
+    }
+  });
+}
+
+/* ========== 串讲 ========== */
+let rIdx = 0;
+let rHints = {};
+let rSec = 0;
+let rRunning = false;
+let rTimer = null;
+let rFinished = false;
+
+function fmt(s){
+  const m = String(Math.floor(s / 60)).padStart(2,'0');
+  const ss = String(s % 60).padStart(2,'0');
+  return m + ':' + ss;
+}
+
+function renderRecite(force){
+  if(force){
+    rIdx = 0; rHints = {}; rSec = 0; rRunning = false; rFinished = false;
+    clearInterval(rTimer);
+  }
+  const stepcard = document.getElementById('rCard');
+  const donecard = document.getElementById('rDone');
+
+  if(rFinished){
+    stepcard.style.display = 'none';
+    donecard.classList.add('show');
+    document.getElementById('rDoneStats').innerHTML = '用时 <b>' + fmt(rSec) + '</b>';
+    const used = NODES.some(n => rHints[n.id]);
+    document.getElementById('rDoneNote').textContent = used
+      ? '这一遍中途看过提示，建议再来一遍零提示的。'
+      : '全程零提示，很稳。建议明后天再各走一遍。';
+    return;
+  }
+
+  stepcard.style.display = 'block';
+  donecard.classList.remove('show');
+
+  const n = NODES[rIdx];
+  document.getElementById('rStepno').textContent = '第 ' + (rIdx+1) + ' 步 / 共 ' + NODES.length + ' 步';
+  document.getElementById('rKicker').textContent = '第 ' + (rIdx+1) + ' 步';
+  document.getElementById('rTitle').textContent = n.title;
+  document.getElementById('rTime').textContent = fmt(rSec);
+  document.getElementById('rTimerBtn').textContent = rRunning ? '暂停' : (rSec > 0 ? '继续计时' : '开始计时');
+
+  const dots = document.getElementById('rDots');
+  dots.innerHTML = '';
+  NODES.forEach((node, i) => {
+    const d = document.createElement('span');
+    d.className = 'dot' + (i < rIdx ? ' done' : '') + (i === rIdx ? ' cur' : '');
+    dots.appendChild(d);
+  });
+
+  const hp = document.getElementById('rHintPanel');
+  const tp = document.getElementById('rTextPanel');
+  hp.classList.remove('show');
+  tp.classList.remove('show');
+  hp.textContent = '提示：' + n.anchor;
+  tp.textContent = n.text;
+  document.getElementById('rHint').textContent = '看提示';
+  document.getElementById('rText').textContent = '看原文';
+  document.getElementById('rHintFlag').classList.toggle('show', !!rHints[n.id]);
+
+  document.getElementById('rPrev').disabled = rIdx === 0;
+  document.getElementById('rPrev').style.opacity = rIdx === 0 ? .4 : 1;
+  document.getElementById('rNext').textContent = rIdx === NODES.length - 1 ? '完成串讲 ✓' : '背完了，下一步 →';
+}
+
+function startReciteTimer(){
+  rRunning = true;
+  clearInterval(rTimer);
+  rTimer = setInterval(()=>{
+    rSec++;
+    document.getElementById('rTime').textContent = fmt(rSec);
+  }, 1000);
+  renderRecite();
+}
+function pauseReciteTimer(){
+  rRunning = false;
+  clearInterval(rTimer);
+  document.getElementById('rTimerBtn').textContent = rSec > 0 ? '继续计时' : '开始计时';
+}
+function stopReciteTimer(){
+  rRunning = false;
+  clearInterval(rTimer);
+}
+
+document.getElementById('rTimerBtn').addEventListener('click', ()=>{
+  rRunning ? pauseReciteTimer() : startReciteTimer();
+});
+
+document.getElementById('rHint').addEventListener('click', ()=>{
+  const panel = document.getElementById('rHintPanel');
+  const on = !panel.classList.contains('show');
+  panel.classList.toggle('show', on);
+  document.getElementById('rHint').textContent = on ? '收起提示' : '看提示';
+  if(on){
+    rHints[NODES[rIdx].id] = true;
+    document.getElementById('rHintFlag').classList.add('show');
+  }
+});
+
+document.getElementById('rText').addEventListener('click', ()=>{
+  const panel = document.getElementById('rTextPanel');
+  const on = !panel.classList.contains('show');
+  panel.classList.toggle('show', on);
+  document.getElementById('rText').textContent = on ? '收起原文' : '看原文';
+  if(on){
+    rHints[NODES[rIdx].id] = true;
+    document.getElementById('rHintFlag').classList.add('show');
+  }
+});
+
+document.getElementById('rPrev').addEventListener('click', ()=>{
+  if(rIdx > 0){ rIdx--; renderRecite(); }
+});
+
+document.getElementById('rNext').addEventListener('click', ()=>{
+  if(rIdx < NODES.length - 1){
+    rIdx++;
+    renderRecite();
+  }else{
+    rFinished = true;
+    stopReciteTimer();
+    state.blindDone = true;
+    state.blindClean = !NODES.some(n => rHints[n.id]);
+    save();
+    renderProgress();
+    renderRecite();
+  }
+});
+
+document.getElementById('rAgain').addEventListener('click', ()=>{
+  renderRecite(true);
+  renderProgress();
+});
+
+document.getElementById('rBackProgress').addEventListener('click', ()=> showView('progress'));
+
+/* ========== 练习 ========== */
+let curBlank = BLANK_UNITS[0].id;
+
+document.getElementById('practiceTabs').addEventListener('click', (e)=>{
+  const tab = e.target.closest('.tab');
+  if(!tab) return;
+  document.querySelectorAll('#practiceTabs .tab').forEach(t => t.classList.toggle('active', t === tab));
+  document.getElementById('pview-blank').classList.toggle('show', tab.dataset.pview === 'blank');
+  document.getElementById('pview-num').classList.toggle('show', tab.dataset.pview === 'num');
+});
+
+function renderBlankPicker(){
+  const box = document.getElementById('blankPicker');
+  box.innerHTML = '';
+  BLANK_UNITS.forEach(u => {
+    const b = document.createElement('button');
+    b.className = 'pbtn' + (u.id === curBlank ? ' active' : '');
+    b.style.width = 'auto';
+    b.style.padding = '0 16px';
+    b.style.borderRadius = '999px';
+    b.style.fontSize = '13.5px';
+    b.textContent = u.name;
+    b.addEventListener('click', ()=>{ curBlank = u.id; renderBlankPicker(); renderBlanks(); });
+    box.appendChild(b);
+  });
+}
+
+function renderBlanks(){
+  const u = BLANK_UNITS.find(x => x.id === curBlank);
+  const box = document.getElementById('blanktext');
+  box.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  let cursor = 0;
+
+  u.blanks.forEach(tok => {
+    const idx = u.text.indexOf(tok, cursor);
+    if(idx < 0) return;
+    frag.appendChild(document.createTextNode(u.text.slice(cursor, idx)));
+
+    const inp = document.createElement('input');
+    inp.className = 'blank';
+    inp.dataset.ans = tok;
+    inp.style.width = Math.max(3.2, tok.length + 1.6) + 'em';
+    inp.placeholder = '____';
+    frag.appendChild(inp);
+
+    const ans = document.createElement('span');
+    ans.className = 'ans';
+    ans.textContent = '→ ' + tok + ' ';
+    frag.appendChild(ans);
+
+    cursor = idx + tok.length;
+  });
+  frag.appendChild(document.createTextNode(u.text.slice(cursor)));
+  box.appendChild(frag);
+  document.getElementById('blankScore').textContent = '';
+}
+
+document.getElementById('checkBlank').addEventListener('click', ()=>{
+  const inputs = document.querySelectorAll('#blanktext input.blank');
+  let ok = 0;
+  inputs.forEach(inp => {
+    const right = norm(inp.value) === norm(inp.dataset.ans);
+    inp.classList.toggle('ok', right);
+    inp.classList.toggle('bad', !right);
+    const ansEl = inp.nextElementSibling;
+    if(ansEl && ansEl.classList.contains('ans')) ansEl.classList.toggle('show', !right);
+    if(right) ok++;
+  });
+  document.getElementById('blankScore').innerHTML = '答对 <b>' + ok + '</b> / ' + inputs.length;
+});
+
+document.getElementById('redoBlank').addEventListener('click', ()=>{
+  document.querySelectorAll('#blanktext input.blank').forEach(inp => {
+    inp.value = '';
+    inp.classList.remove('ok','bad');
+  });
+  document.querySelectorAll('#blanktext .ans').forEach(el => el.classList.remove('show'));
+  document.getElementById('blankScore').textContent = '';
+});
+
+function renderQuestions(){
+  const box = document.getElementById('qlist');
+  box.innerHTML = '';
+  QUESTIONS.forEach((item, i) => {
+    const el = document.createElement('div');
+    el.className = 'q';
+    el.innerHTML =
+      '<span class="qn">' + (i+1) + '</span>' +
+      '<span class="qt">' + item.q + '</span>' +
+      '<input type="text" autocomplete="off" data-qi="' + i + '">' +
+      '<span class="ans" data-ans-for="' + i + '">→ ' + item.a[0] + '</span>';
+    box.appendChild(el);
+  });
+}
+
+document.getElementById('checkNums').addEventListener('click', ()=>{
+  const inputs = document.querySelectorAll('#qlist input');
+  let ok = 0;
+  inputs.forEach(inp => {
+    const i = Number(inp.dataset.qi);
+    const right = QUESTIONS[i].a.some(a => norm(a) === norm(inp.value));
+    inp.classList.toggle('ok', right);
+    inp.classList.toggle('bad', !right);
+    document.querySelector('[data-ans-for="' + i + '"]').classList.toggle('show', !right);
+    if(right) ok++;
+  });
+  document.getElementById('numScore').innerHTML = '答对 <b>' + ok + '</b> / ' + QUESTIONS.length;
+});
+
+document.getElementById('redoNums').addEventListener('click', ()=>{
+  document.querySelectorAll('#qlist input').forEach(inp => {
+    inp.value = '';
+    inp.classList.remove('ok','bad');
+  });
+  document.querySelectorAll('#qlist .ans').forEach(el => el.classList.remove('show'));
+  document.getElementById('numScore').textContent = '';
+});
+
+/* ========== 初始化 ========== */
+(function init(){
+  const first = UNITS.find(u => stageOf(u.id) < 2) || UNITS[0];
+  curLearn = first.id;
+  curUnit = UNITS[0].id;
+  renderProgress();
+  renderPicker();
+  renderSegname();
+  renderLearnPicker();
+  renderLearnSeg();
+  renderLearnLines();
+  renderRecite();
+  renderBlankPicker();
+  renderBlanks();
+  renderQuestions();
+})();
+</script>
+</body>
+</html>
